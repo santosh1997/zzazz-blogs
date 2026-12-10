@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf7f2">
+<title>Inkwell — Stories worth finishing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --surface-2: #f4efe7;
+    --ink: #1f1a15;
+    --ink-2: #4a4239;
+    --muted: #776d62;
+    --line: rgba(74, 52, 30, 0.10);
+    --line-strong: rgba(74, 52, 30, 0.16);
+    --accent: #1d6b50;
+    --accent-hover: #175a43;
+    --accent-soft: #e3f1ea;
+    --gold: #b7791f;
+    --gold-soft: #fbf0db;
+    --ring: rgba(29, 107, 80, 0.38);
+
+    --sh-1: 0 1px 2px rgba(74, 52, 30, 0.06), 0 1px 1px rgba(74, 52, 30, 0.04);
+    --sh-2: 0 2px 4px rgba(74, 52, 30, 0.05), 0 14px 32px -10px rgba(74, 52, 30, 0.22);
+    --sh-3: 0 4px 8px rgba(74, 52, 30, 0.06), 0 28px 60px -18px rgba(74, 52, 30, 0.30);
+    --sh-focus: 0 0 0 3px var(--ring);
+
+    --r-xl: 20px;
+    --r-lg: 16px;
+    --r-md: 12px;
+    --r-sm: 10px;
+    --r-pill: 999px;
+
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Source Serif 4", ui-serif, Georgia, "Times New Roman", serif;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  @media (pointer: fine) { html { overscroll-behavior: none; } }
+  html.modal-open { overflow: hidden; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 15px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  main { flex: 1; }
+  h1, h2, h3 { text-wrap: balance; margin: 0; }
+  p { text-wrap: pretty; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* Focus: always visible, drawn with box-shadow */
+  :focus-visible { outline: none; box-shadow: var(--sh-focus); }
+  .card:focus-visible { box-shadow: var(--sh-2), var(--sh-focus); }
+
+  .skip-link {
+    position: absolute; left: 16px; top: -100px; z-index: 100;
+    background: var(--ink); color: #fff; padding: 10px 14px; border-radius: var(--r-sm);
+    text-decoration: none; font-weight: 600;
+  }
+  .skip-link:focus-visible { top: 12px; }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(250, 247, 242, 0.88);
+    backdrop-filter: saturate(160%) blur(10px);
+    -webkit-backdrop-filter: saturate(160%) blur(10px);
+    box-shadow: 0 1px 0 var(--line);
+    padding-top: env(safe-area-inset-top);
+  }
+  .header-inner {
+    max-width: 1120px; margin: 0 auto;
+    display: flex; align-items: center; gap: 16px;
+    padding: 12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+  }
+  .logo {
+    font: 700 24px/1 var(--serif); letter-spacing: -0.02em; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 4px; border-radius: var(--r-sm);
+  }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--ink); color: var(--bg);
+    display: grid; place-items: center; font-size: 16px;
+  }
+  .search {
+    flex: 1; max-width: 360px; position: relative;
+  }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .search input {
+    width: 100%; height: 40px; padding: 0 14px 0 38px;
+    border: 0; border-radius: var(--r-pill);
+    background: var(--surface-2); color: var(--ink);
+    font: 400 16px/1 var(--sans);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow 160ms ease, background-color 160ms ease;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search input:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .search input:focus-visible { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong), var(--sh-focus); }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .wallet-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 36px; padding: 0 14px; border-radius: var(--r-pill);
+    background: var(--surface); box-shadow: var(--sh-1), inset 0 0 0 1px var(--line);
+    font-weight: 600; font-size: 14px; white-space: nowrap; cursor: default;
+  }
+  .wallet-chip .w-label { color: var(--muted); font-weight: 500; }
+  .me {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #c9b8a3, #8f7a62); color: #fff;
+    display: grid; place-items: center; font-weight: 600; font-size: 13px; cursor: default;
+  }
+  @media (max-width: 560px) {
+    .search { display: none; }
+    .wallet-chip .w-label { display: none; }
+  }
+
+  /* ---------- Feed ---------- */
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)); }
+  .feed-head { padding: 48px 0 28px; max-width: 640px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+  .feed-head h1 { font: 700 clamp(32px, 5vw, 48px)/1.08 var(--serif); letter-spacing: -0.02em; scroll-margin-top: 80px; }
+  .feed-head p { color: var(--ink-2); font-size: 17px; margin: 14px 0 0; }
+
+  .grid {
+    list-style: none; padding: 0; margin: 0 0 64px;
+    display: grid; gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  }
+  .card {
+    display: flex; flex-direction: column; height: 100%;
+    text-decoration: none; color: inherit;
+    background: var(--surface); border-radius: var(--r-lg);
+    box-shadow: var(--sh-1), inset 0 0 0 1px var(--line);
+    overflow: hidden;
+    transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--sh-2); }
+  .card:active { transform: translateY(-1px); }
+  .thumb { aspect-ratio: 5 / 3; background: var(--surface-2); overflow: hidden; }
+  .thumb svg { display: block; width: 100%; height: 100%; transition: transform 500ms var(--ease-out); }
+  .card:hover .thumb svg { transform: scale(1.04); }
+  .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+  .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .card-title {
+    font: 700 20px/1.25 var(--serif); letter-spacing: -0.01em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-sub {
+    margin: 0; color: var(--muted); font-size: 14px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .byline { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 4px; font-size: 13px; color: var(--muted); min-width: 0; }
+  .byline .name { color: var(--ink-2); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .avatar {
+    flex: none; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--av, #8f7a62); color: #fff; display: grid; place-items: center;
+    font-size: 11px; font-weight: 600;
+  }
+  .avatar.lg { width: 44px; height: 44px; font-size: 15px; }
+
+  .tag {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+    border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink-2);
+    font-size: 12px; font-weight: 500; white-space: nowrap;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px;
+    border-radius: var(--r-pill); font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .badge-premium { background: var(--gold-soft); color: #8a5a12; }
+  .badge-owned { background: var(--accent-soft); color: var(--accent); }
+  .badge-once { background: #eaf0fb; color: #2f5597; }
+
+  .empty {
+    text-align: center; padding: 56px 16px 80px; color: var(--ink-2);
+  }
+  .empty h2 { font: 700 24px/1.2 var(--serif); margin-bottom: 8px; }
+  .empty p { margin: 0 0 20px; color: var(--muted); }
+
+  /* ---------- Skeleton shimmer ---------- */
+  .skel {
+    position: relative; overflow: hidden;
+    background: #eee7dd; border-radius: 8px;
+  }
+  .skel::after, .btn.is-loading::after {
+    content: ""; position: absolute; inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.65) 50%, transparent 100%);
+    animation: sweep 1.25s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes sweep { to { transform: translateX(100%); } }
+  .skel-line { height: 14px; }
+  .skel-card { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--sh-1), inset 0 0 0 1px var(--line); overflow: hidden; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-sm);
+    font-weight: 600; font-size: 15px; white-space: nowrap; text-decoration: none;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms ease;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 1px 2px rgba(23, 90, 67, 0.3), inset 0 1px 0 rgba(255,255,255,0.12); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); box-shadow: 0 2px 4px rgba(23, 90, 67, 0.25), 0 8px 20px -6px rgba(23, 90, 67, 0.55); }
+  .btn-primary:focus-visible { box-shadow: 0 1px 2px rgba(23, 90, 67, 0.3), var(--sh-focus); }
+  .btn-secondary { background: var(--surface); color: var(--ink); box-shadow: var(--sh-1), inset 0 0 0 1px var(--line-strong); }
+  .btn-secondary:hover:not(:disabled) { box-shadow: var(--sh-2), inset 0 0 0 1px var(--line-strong); }
+  .btn-secondary:focus-visible { box-shadow: inset 0 0 0 1px var(--line-strong), var(--sh-focus); }
+  .btn-soft { background: var(--gold-soft); color: #7a4f10; box-shadow: inset 0 0 0 1px rgba(183, 121, 31, 0.22); }
+  .btn-soft:hover:not(:disabled) { box-shadow: inset 0 0 0 1px rgba(183, 121, 31, 0.22), 0 8px 20px -8px rgba(183, 121, 31, 0.6); }
+  .btn:disabled:not(.is-loading) { opacity: 0.5; }
+  .btn.is-loading { cursor: progress; }
+  .btn-sm { min-height: 36px; padding: 0 14px; font-size: 14px; }
+  @media (pointer: coarse) { .btn-sm { min-height: 44px; } }
+
+  .link-btn {
+    background: none; border: 0; padding: 8px 4px; margin: -8px -4px;
+    color: var(--muted); text-decoration: underline; text-underline-offset: 3px;
+    cursor: pointer; border-radius: 6px;
+  }
+  .link-btn:hover { color: var(--ink); }
+
+  /* ---------- Article ---------- */
+  .article { max-width: 700px; margin: 0 auto; padding: 32px max(16px, env(safe-area-inset-left)) 80px; }
+  .back {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+    padding: 0 12px 0 8px; margin-left: -8px; border-radius: var(--r-pill);
+    color: var(--muted); text-decoration: none; font-weight: 500; font-size: 14px;
+    transition: box-shadow 160ms ease, color 160ms ease;
+  }
+  .back:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), var(--sh-1); background: var(--surface); }
+  .pill-premium {
+    display: inline-flex; align-items: center; gap: 8px; margin: 28px 0 16px;
+    height: 34px; padding: 0 14px; border-radius: var(--r-pill);
+    background: var(--surface); box-shadow: var(--sh-1), inset 0 0 0 1px var(--line);
+    font-size: 14px; color: var(--ink-2);
+  }
+  .pill-premium .star { color: #e3a008; }
+  .tags { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .title { font: 700 clamp(32px, 6vw, 46px)/1.1 var(--serif); letter-spacing: -0.02em; scroll-margin-top: 80px; overflow-wrap: break-word; }
+  .subtitle { font-size: clamp(18px, 2.6vw, 21px); color: var(--muted); margin: 14px 0 24px; }
+  .author-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+  .author-row .who { font-weight: 600; }
+  .author-row .meta { color: var(--muted); font-size: 14px; }
+  .btn-follow {
+    min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-pill);
+    background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: box-shadow 160ms ease, background-color 160ms ease;
+  }
+  .btn-follow:hover { box-shadow: inset 0 0 0 1px var(--line-strong), var(--sh-2); background: var(--surface); }
+  .btn-follow[aria-pressed="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+  .btn-follow:focus-visible { box-shadow: inset 0 0 0 1px var(--line-strong), var(--sh-focus); }
+
+  .action-bar {
+    display: flex; align-items: center; gap: 4px; margin: 24px 0 28px; padding: 6px 0;
+    box-shadow: 0 -1px 0 var(--line), 0 1px 0 var(--line);
+  }
+  .action-bar .spacer { flex: 1; }
+  .icon-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-width: 40px; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--r-sm);
+    background: transparent; color: var(--muted); cursor: pointer;
+    transition: box-shadow 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
+  }
+  .icon-btn:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), var(--sh-1); }
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn[aria-pressed="true"] { color: var(--accent); }
+  .icon-stat { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; color: var(--muted); cursor: default; }
+  .clap-pop { animation: pop 320ms var(--ease-out); }
+  @keyframes pop { 40% { transform: scale(1.22); } }
+
+  .hero { margin: 0 0 32px; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 2 / 1; background: var(--surface-2); box-shadow: var(--sh-1); }
+  .hero svg { display: block; width: 100%; height: 100%; }
+
+  .prose { font: 400 20px/1.7 var(--serif); color: #241e18; }
+  .prose p { margin: 0 0 1.3em; }
+  .prose h2 { font: 700 26px/1.25 var(--serif); letter-spacing: -0.01em; margin: 1.6em 0 0.6em; scroll-margin-top: 80px; }
+  .prose.teaser > p:first-child::first-letter {
+    float: left; font-size: 4.2em; line-height: 0.82; font-weight: 600; padding: 0.06em 0.1em 0 0;
+  }
+  @media (max-width: 560px) { .prose { font-size: 18px; } }
+
+  .fade-preview {
+    position: relative; max-height: 110px; overflow: hidden; user-select: none;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent 90%);
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent 90%);
+    filter: blur(1.5px);
+  }
+
+  /* ---------- Paywall ---------- */
+  .paywall { margin-top: 8px; text-align: center; scroll-margin-top: 80px; }
+  .pw-note {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px;
+    padding: 8px 14px; border-radius: var(--r-pill); background: #eaf0fb; color: #2f5597; font-size: 14px; font-weight: 500;
+  }
+  .paywall h2 { font: 700 clamp(26px, 4vw, 34px)/1.15 var(--serif); letter-spacing: -0.015em; }
+  .pw-sub { color: var(--ink-2); margin: 10px 0 28px; font-size: 16px; }
+  .pw-grid { display: grid; gap: 16px; grid-template-columns: 1fr; text-align: left; }
+  @media (min-width: 720px) { .pw-grid { grid-template-columns: 1.35fr 1fr; } }
+  .opt {
+    background: var(--surface); border-radius: var(--r-xl); padding: 18px;
+    box-shadow: var(--sh-2), inset 0 0 0 1px var(--line);
+    display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  }
+  .opt-head { display: flex; align-items: flex-start; gap: 12px; padding: 2px 2px 6px; }
+  .opt-icon {
+    flex: none; width: 40px; height: 40px; border-radius: var(--r-md);
+    display: grid; place-items: center; font-size: 20px; background: var(--surface-2);
+  }
+  .opt-head h3 { font-size: 17px; font-weight: 700; }
+  .opt-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .balance { margin-left: auto; text-align: right; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .balance strong { display: block; font-size: 17px; color: var(--ink); }
+  .plan {
+    position: relative;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px; border-radius: var(--r-md); background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
+  }
+  .plan:hover { box-shadow: inset 0 0 0 1px var(--line), var(--sh-2); transform: translateY(-1px); }
+  .plan-best { background: linear-gradient(180deg, #f2faf6, #fbfdfc); box-shadow: 0 0 0 2px var(--accent), 0 10px 28px -12px rgba(29, 107, 80, 0.45); }
+  .plan-best:hover { box-shadow: 0 0 0 2px var(--accent), 0 14px 34px -12px rgba(29, 107, 80, 0.55); }
+  .plan-info { min-width: 0; }
+  .plan-name { font-weight: 600; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .plan-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .best {
+    display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--r-pill);
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+  }
+  .ad-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); flex: 1; }
+  .ad-points li { display: flex; align-items: center; gap: 8px; }
+  .ad-points li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+  .opt-ad .btn { width: 100%; }
+  .pw-foot { color: var(--muted); font-size: 13px; margin: 18px 0 0; }
+
+  /* ---------- Unlocked ---------- */
+  .reveal { animation: reveal 520ms var(--ease-out) both; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(10px); } }
+  .rest:focus { outline: none; }
+  .access-note {
+    display: flex; align-items: center; gap: 10px; margin: 4px 0 28px;
+    padding: 12px 14px; border-radius: var(--r-md); font-size: 14px; font-weight: 500;
+  }
+  .access-note.owned { background: var(--accent-soft); color: var(--accent); }
+  .access-note.once { background: #eaf0fb; color: #2f5597; }
+  .upsell {
+    margin-top: 40px; padding: 20px; border-radius: var(--r-xl);
+    background: var(--surface); box-shadow: var(--sh-2), inset 0 0 0 1px var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .upsell h2 { font: 700 21px/1.25 var(--serif); }
+  .upsell p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .end-mark { text-align: center; color: var(--muted); letter-spacing: 0.6em; margin: 40px 0 0; }
+
+  /* ---------- Toasts ---------- */
+  .toasts {
+    position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 60;
+    transform: translateX(-50%); display: grid; gap: 8px; width: min(420px, calc(100% - 32px));
+    pointer-events: none;
+  }
+  .toast {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; border-radius: var(--r-md);
+    background: #1f1a15; color: #fbf7f1; font-size: 14px; font-weight: 500;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12), 0 18px 40px -12px rgba(0,0,0,0.45);
+    animation: toast-in 320ms var(--ease-out) both;
+  }
+  .toast.out { animation: toast-out 220ms ease both; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+  @keyframes toast-out { to { opacity: 0; transform: translateY(8px); } }
+
+  /* ---------- Ad dialog ---------- */
+  dialog.ad {
+    width: min(720px, calc(100% - 32px)); max-height: calc(100dvh - 32px);
+    padding: 0; border: 0; border-radius: var(--r-xl); overflow: hidden;
+    background: #15110e; color: #f7f2eb;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,0.6);
+    overscroll-behavior: contain;
+  }
+  dialog.ad[open] { animation: dlg-in 360ms var(--ease-out); }
+  @keyframes dlg-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+  dialog.ad::backdrop { background: rgba(22, 16, 10, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .ad-top { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 18px; }
+  .ad-label { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #c8bba9; }
+  .ad-count { margin-left: auto; font-size: 14px; color: #e9dfd2; }
+  .ad-count b { display: inline-block; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+  .ad .icon-btn { color: #d8cdbf; }
+  .ad .icon-btn:hover { color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); }
+  .ad-stage {
+    position: relative; aspect-ratio: 16 / 9; margin: 0 12px; border-radius: var(--r-md); overflow: hidden;
+    background: linear-gradient(135deg, #3b2416, #6b3a1f 55%, #a85a2a);
+    display: grid; place-items: center; text-align: center;
+  }
+  .blob { position: absolute; border-radius: 50%; filter: blur(30px); opacity: 0.75; animation: float 7s ease-in-out infinite alternate; }
+  .blob.b1 { width: 45%; aspect-ratio: 1; background: #f1a65b; left: -8%; top: -10%; }
+  .blob.b2 { width: 38%; aspect-ratio: 1; background: #d9643a; right: -6%; bottom: -14%; animation-delay: -2s; }
+  .blob.b3 { width: 26%; aspect-ratio: 1; background: #f6d49a; left: 40%; top: 30%; animation-delay: -4s; }
+  @keyframes float { to { transform: translate(18%, 12%) scale(1.15); } }
+  .ad.paused .blob { animation-play-state: paused; }
+  .ad-copy { position: relative; padding: 24px; max-width: 460px; }
+  .ad-brand { font: 700 13px/1 var(--sans); letter-spacing: 0.24em; text-transform: uppercase; margin: 0 0 12px; color: #ffe7c7; }
+  .ad-copy h2 { font: 700 clamp(22px, 4vw, 32px)/1.15 var(--serif); }
+  .ad-copy p { margin: 10px 0 0; color: #ffe7c7; }
+  .ad-progress { height: 4px; margin: 14px 12px 0; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .ad-bar { height: 100%; background: #f1a65b; transform-origin: left center; transform: scaleX(0); transition: transform 120ms linear; }
+  .ad-foot { padding: 14px 18px 18px; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .ad-hint { font-size: 13px; color: #b5a796; margin: 0; }
+  .ad-done { display: flex; align-items: center; gap: 12px; animation: reveal 400ms var(--ease-out) both; }
+  .ad-done strong { font-size: 16px; }
+  .ad-confirm {
+    position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
+    background: rgba(21, 17, 14, 0.82); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    animation: reveal 240ms var(--ease-out) both;
+  }
+  .ad-confirm-card {
+    background: #241d17; border-radius: var(--r-lg); padding: 22px; max-width: 360px; text-align: center;
+    box-shadow: 0 20px 50px -20px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(255,255,255,0.08);
+  }
+  .ad-confirm-card h3 { font-size: 18px; }
+  .ad-confirm-card p { color: #c8bba9; font-size: 14px; margin: 8px 0 18px; }
+  .ad-confirm-card .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn-dark { background: rgba(255,255,255,0.08); color: #f7f2eb; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14); }
+  .btn-dark:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22), 0 8px 20px -8px rgba(0,0,0,0.8); }
+  [hidden] { display: none !important; }
+
+  /* ---------- Footer ---------- */
+  .site-footer { box-shadow: 0 -1px 0 var(--line); padding: 20px 0 calc(20px + env(safe-area-inset-bottom)); color: var(--muted); font-size: 13px; }
+  .site-footer .container { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+    .skel::after, .btn.is-loading::after { display: none; }
+    .btn.is-loading { opacity: 0.75; }
+    .blob { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#/" translate="no" aria-label="Inkwell home"><span class="logo-mark" aria-hidden="true">I</span>Inkwell</a>
+    <label class="search">
+      <span class="sr-only">Search stories</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search stories…">
+    </label>
+    <div class="header-right">
+      <span class="wallet-chip"><span aria-hidden="true">👛</span><span class="w-label">Wallet</span><span class="sr-only">balance</span><strong class="num" data-wallet>₹250</strong></span>
+      <span class="me" aria-label="Signed in" role="img">You</span>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>Inkwell prototype · reading &amp; unlock flow only</span>
+    <button class="link-btn" id="reset" type="button">Reset demo</button>
+  </div>
+</footer>
+
+<div class="toasts" role="status" aria-live="polite" id="toasts"></div>
+
+<dialog class="ad" id="ad" aria-labelledby="ad-title" aria-describedby="ad-hint">
+  <div class="ad-top">
+    <span class="ad-label">Sponsored</span>
+    <span class="ad-count" id="ad-count" aria-live="off">Story unlocks in <b id="ad-sec">15</b>s</span>
+    <button class="icon-btn" id="ad-pause" type="button" aria-label="Pause ad">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="ad-pause-icon"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+    <button class="icon-btn" id="ad-close" type="button" aria-label="Close ad">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="ad-stage">
+    <div class="blob b1" aria-hidden="true"></div>
+    <div class="blob b2" aria-hidden="true"></div>
+    <div class="blob b3" aria-hidden="true"></div>
+    <div class="ad-copy">
+      <p class="ad-brand" translate="no">Brewlab Coffee</p>
+      <h2 id="ad-title">Small-batch beans, roasted Tuesday, at your door Thursday.</h2>
+      <p>First bag 40% off. No subscription needed.</p>
+    </div>
+  </div>
+  <div class="ad-progress" aria-hidden="true"><div class="ad-bar" id="ad-bar"></div></div>
+  <div class="ad-foot">
+    <p class="ad-hint" id="ad-hint">Watch until the end to unlock one read of this story.</p>
+    <div class="ad-done" id="ad-done" hidden>
+      <strong>🎉 Story unlocked</strong>
+      <button class="btn btn-primary" id="ad-continue" type="button">Continue Reading</button>
+    </div>
+  </div>
+  <div class="ad-confirm" id="ad-confirm" hidden>
+    <div class="ad-confirm-card" role="alertdialog" aria-labelledby="ad-confirm-title" aria-describedby="ad-confirm-desc">
+      <h3 id="ad-confirm-title">Leave the ad?</h3>
+      <p id="ad-confirm-desc">Leave now and you won’t unlock the story. You’ll need to start the ad again.</p>
+      <div class="row">
+        <button class="btn btn-primary btn-sm" id="ad-keep" type="button">Keep Watching</button>
+        <button class="btn btn-dark btn-sm" id="ad-leave" type="button">Leave</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------------- Data ---------------- */
+  const STORIES = [
+    {
+      slug: "quiet-economics-of-being-read",
+      title: "The Quiet Economics of Being Read",
+      subtitle: "Why ₹19 might be the most honest price on the internet",
+      author: "Meera Iyer", initials: "MI", av: "#c75d3a",
+      tag: "Writing", tags: ["Writing", "Creator Economy", "Media"],
+      minutes: 6, date: "2026-11-28", claps: 1240, comments: 38,
+      seed: 7, pal: ["#f3e6d3", "#e0a458", "#c75d3a", "#2f4858"],
+      body: [
+        "Every writer I know keeps the same spreadsheet. One column for hours spent on a piece, another for what it earned, and a third that nobody fills in because the math is too depressing to finish.",
+        "For a decade, the answer to that spreadsheet was scale: write for free, grow an audience, and make money later through sponsorships, courses or a book deal. It worked for a few hundred people. For everyone else, “later” never arrived.",
+        { h: "The subscription ceiling" },
+        "Subscriptions were supposed to fix this. But readers don’t want twelve subscriptions any more than they want twelve streaming services. Most people pay for one or two publications, and then the wallet closes.",
+        "What readers will do, it turns out, is pay for a single thing they want right now. Music learned this with the 99-cent song. News is still learning it.",
+        { h: "Pricing the moment, not the relationship" },
+        "A one-time read asks for no commitment. It prices the moment of curiosity: the exact second someone clicks a headline and thinks, “I actually want to know this.”",
+        "And for the reader who can’t or won’t pay, a short ad is a fair trade: fifteen seconds of attention for twenty minutes of thinking. The writer still gets paid. Nobody hits a wall.",
+        "The quiet revolution isn’t a new platform. It’s giving every reader a door that fits them."
+      ]
+    },
+    {
+      slug: "paper-notebook-30-days",
+      title: "I Replaced My Morning Scroll With a Paper Notebook for 30 Days",
+      subtitle: "What happened to my focus, my mood and my screen time",
+      author: "Arjun Rao", initials: "AR", av: "#4f7c6b",
+      tag: "Productivity", tags: ["Productivity", "Habits", "Digital Wellbeing"],
+      minutes: 5, date: "2026-12-02", claps: 3120, comments: 112,
+      seed: 21, pal: ["#e8efe6", "#9bb59a", "#4f7c6b", "#f2c14e"],
+      body: [
+        "The rule was simple: for thirty days, the first thing I touched each morning would be a paper notebook, not my phone. No news, no messages, no “just checking.” Pen first.",
+        "On day one I lasted four minutes before reaching for the phone out of pure muscle memory. It was face-down on the nightstand, and my hand found it the way a tongue finds a missing tooth.",
+        { h: "Week one: the itch" },
+        "The first week was mostly withdrawal. I wrote things like “I want to check my phone” and “this is pointless.” But I kept the notebook open for ten minutes every morning, and that was the only rule.",
+        { h: "Week two: the quiet" },
+        "Somewhere around day nine, the pages changed. Lists turned into half-formed ideas. Ideas turned into plans. I started each workday already knowing the one thing that mattered.",
+        { h: "What stuck" },
+        "My screen time dropped by 41 minutes a day, but that’s not the number I care about. The real change was that my mornings started with my own thoughts instead of everyone else’s.",
+        "I still check my phone. I just don’t let it check me first."
+      ]
+    },
+    {
+      slug: "one-unreasonable-opinion",
+      title: "Why Every Great Product Has One Unreasonable Opinion",
+      subtitle: "Consensus builds good products. Conviction builds memorable ones.",
+      author: "Kavya Menon", initials: "KM", av: "#5b4f9a",
+      tag: "Product", tags: ["Product Management", "Strategy", "Design"],
+      minutes: 7, date: "2026-11-19", claps: 2210, comments: 64,
+      seed: 42, pal: ["#e7e4f5", "#8d7cc3", "#3d3a6b", "#f29e6d"],
+      body: [
+        "Think of the products you actually love, not the ones you merely use. Somewhere inside each of them is a decision that a reasonable committee would have rejected.",
+        "One messaging app refused to show typing indicators. A notes app shipped without folders. A camera app had exactly one filter. Each was “wrong” on a feature checklist, and each became the reason people stayed.",
+        { h: "The checklist trap" },
+        "Most roadmaps are built by comparison. A competitor ships a feature, a customer asks for it, sales needs it for a deal. Every addition is defensible, and the sum of defensible additions is a product nobody can describe in one sentence.",
+        { h: "Finding your unreasonable opinion" },
+        "Ask what your product refuses to do. If the answer is “nothing,” you don’t have a point of view yet. You have a backlog.",
+        "The best PMs I’ve worked with protect one unreasonable opinion the way engineers protect an invariant. Everything else is negotiable. That one thing is not.",
+        "It won’t make every customer happy. That’s the point. It makes the right ones fall in love."
+      ]
+    },
+    {
+      slug: "chai-stall-unit-economics",
+      title: "The Chai Stall That Taught Me Unit Economics",
+      subtitle: "An MBA’s worth of lessons from ₹12 cups and a 6 a.m. rush",
+      author: "Rohan Desai", initials: "RD", av: "#8a4b2a",
+      tag: "Business", tags: ["Business", "Startups", "India"],
+      minutes: 6, date: "2026-10-30", claps: 4580, comments: 147,
+      seed: 88, pal: ["#f6e7d8", "#d98f4e", "#8a4b2a", "#3b6e6e"],
+      body: [
+        "Ravi Anna sells about 600 cups of chai a day from a stall the size of a wardrobe. He has never heard the phrase “contribution margin,” and he understands it better than most founders I’ve met.",
+        "I spent a week standing next to him from 6 a.m., notebook in hand, trying to work out how a ₹12 cup of tea pays for two salaries, a family, and a second stall across town.",
+        { h: "Lesson one: know your cost per cup" },
+        "Milk, tea dust, sugar, ginger, gas and the paper cup. Ravi knows each to the paisa, and he re-prices the moment milk goes up. Founders who can’t name their cost per unit should take notes.",
+        { h: "Lesson two: the rush pays the rent" },
+        "Seventy percent of his revenue comes in two windows: 6:30 to 9 in the morning and 4 to 6 in the evening. Every operational choice, from pre-boiled milk to pre-cut ginger, exists to make those windows faster.",
+        { h: "Lesson three: retention beats acquisition" },
+        "He knows his regulars by their order. A free biscuit on a bad day costs him ₹2 and earns him a customer for years. That is lifetime value without the spreadsheet."
+      ]
+    },
+    {
+      slug: "design-for-the-thumb",
+      title: "Designing for the Thumb, Not the Cursor",
+      subtitle: "Your users hold the phone in one hand. Design like it.",
+      author: "Sana Qureshi", initials: "SQ", av: "#1f5f8b",
+      tag: "Design", tags: ["Design", "Mobile", "UX"],
+      minutes: 4, date: "2026-12-06", claps: 980, comments: 21,
+      seed: 5, pal: ["#dfeef5", "#6fb1d1", "#1f5f8b", "#f7b267"],
+      body: [
+        "Watch someone use their phone on a crowded train. One hand on the rail, one hand on the device, and a single thumb doing all the work. That thumb is your real user interface.",
+        "Yet most mobile screens are still designed on a desktop monitor, with a mouse, by someone sitting comfortably. The primary button lands at the top right, exactly where the thumb can’t reach.",
+        { h: "Map the comfortable zone" },
+        "On a modern phone, the easy-to-reach area is the bottom third of the screen, curving toward the thumb’s side. Put the most frequent action there, and nothing destructive.",
+        { h: "Make targets forgiving" },
+        "A cursor is precise to the pixel. A thumb is not. Give every tap target at least 44 points, and leave space between actions people shouldn’t confuse.",
+        "Good mobile design isn’t a smaller desktop. It’s a different body, holding a different object, in a different place."
+      ]
+    },
+    {
+      slug: "runners-on-burnout",
+      title: "What Long-Distance Runners Know About Burnout",
+      subtitle: "Pacing isn’t about going slow. It’s about finishing.",
+      author: "Dev Malhotra", initials: "DM", av: "#9b2c2c",
+      tag: "Health", tags: ["Health", "Work", "Running"],
+      minutes: 5, date: "2026-11-11", claps: 1765, comments: 49,
+      seed: 63, pal: ["#f5e1e1", "#e07a7a", "#9b2c2c", "#3a506b"],
+      body: [
+        "In my first marathon, I ran the opening ten kilometres faster than I had ever run them in training. I felt incredible. At kilometre thirty-one I was walking, and I walked most of the rest.",
+        "Every experienced runner has a story like this, and every one of them will tell you the same thing: the race wasn’t lost at kilometre thirty-one. It was lost in the first ten.",
+        { h: "The early-sprint problem" },
+        "Work has the same shape. New job, new project, new quarter: we sprint because we feel good, and we borrow energy from a future version of ourselves who will need it more.",
+        { h: "Run by effort, not by ego" },
+        "Runners learn to pace by effort, not by the speed of the person beside them. At work, that means knowing what a sustainable week feels like and noticing when you’re above it.",
+        { h: "Negative splits" },
+        "The best races are run with negative splits: a slightly faster second half. Save something for the end, and you’ll finish stronger than the people who passed you at the start."
+      ]
+    }
+  ];
+  const BY_SLUG = Object.fromEntries(STORIES.map(s => [s.slug, s]));
+  const PRICE = { once: 19, lifetime: 79 };
+  const TOPUP = 100;
+  const AD_MS = 15000;
+  const TEASER_PARAS = 2;
+
+  /* ---------------- State ---------------- */
+  const STORE_KEY = "inkwell-demo-v1";
+  const fresh = () => ({ wallet: 250, access: {}, used: {} }); // access[slug] = "lifetime" | "once-paid" | "once-ad"
+  let state = load();
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (s && typeof s.wallet === "number") return { ...fresh(), ...s };
+    } catch (e) {}
+    return fresh();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  /* ---------------- Utils ---------------- */
+  const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+  const compact = new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 });
+  const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const money = n => inr.format(n);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const main = document.getElementById("main");
+  const $ = (sel, root = document) => root.querySelector(sel);
+
+  function rng(seed) { let x = seed * 9301 + 49297; return () => (x = (x * 9301 + 49297) % 233280) / 233280; }
+  function art(s, w = 500, h = 300) {
+    const r = rng(s.seed);
+    const [bg, a, b, c] = s.pal;
+    let shapes = "";
+    for (let i = 0; i < 6; i++) {
+      const fill = [a, b, c][i % 3];
+      shapes += `<circle cx="${(r() * w).toFixed(0)}" cy="${(r() * h * 0.8).toFixed(0)}" r="${(h * 0.12 + r() * h * 0.3).toFixed(0)}" fill="${fill}" opacity="${(0.5 + r() * 0.45).toFixed(2)}"/>`;
+    }
+    const y = h * 0.66;
+    const wave = `M0 ${y} C ${w * 0.25} ${y - h * 0.16}, ${w * 0.55} ${y + h * 0.16}, ${w} ${y - h * 0.04} L ${w} ${h} L 0 ${h} Z`;
+    const wave2 = `M0 ${y + h * 0.12} C ${w * 0.3} ${y + h * 0.02}, ${w * 0.6} ${y + h * 0.26}, ${w} ${y + h * 0.1} L ${w} ${h} L 0 ${h} Z`;
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" width="${w}" height="${h}" aria-hidden="true" focusable="false">
+      <rect width="${w}" height="${h}" fill="${bg}"/>${shapes}
+      <path d="${wave}" fill="${c}" opacity="0.85"/><path d="${wave2}" fill="${b}" opacity="0.9"/></svg>`;
+  }
+
+  function badge(slug) {
+    const a = state.access[slug];
+    if (a === "lifetime") return `<span class="badge badge-owned"><span aria-hidden="true">✓</span>Owned</span>`;
+    if (a) return `<span class="badge badge-once"><span aria-hidden="true">◐</span>1 read open</span>`;
+    return `<span class="badge badge-premium"><span aria-hidden="true">🔒</span>Premium</span>`;
+  }
+
+  /* ---------------- Toasts ---------------- */
+  const toastRoot = document.getElementById("toasts");
+  function toast(msg) {
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    toastRoot.appendChild(el);
+    setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 240); }, 3200);
+  }
+
+  /* ---------------- Wallet ---------------- */
+  let shownWallet = state.wallet;
+  function paintWallet(v) { document.querySelectorAll("[data-wallet]").forEach(n => (n.textContent = money(v))); }
+  function animateWallet(to) {
+    const from = shownWallet; shownWallet = to;
+    if (reduced() || from === to) return paintWallet(to);
+    const t0 = performance.now(), dur = 650;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      paintWallet(Math.round(from + (to - from) * e));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------------- Router ---------------- */
+  let currentSlug = null;
+  let feedScroll = 0;
+  let renderToken = 0;
+
+  function parseHash() {
+    const raw = location.hash.replace(/^#/, "") || "/";
+    const [path, qs] = raw.split("?");
+    return { path, params: new URLSearchParams(qs || "") };
+  }
+
+  function consumeOnce(slug) {
+    const a = state.access[slug];
+    if (a && a !== "lifetime") {
+      delete state.access[slug];
+      state.used[slug] = true;
+      save();
+    }
+  }
+
+  async function route() {
+    const { path, params } = parseHash();
+    const m = path.match(/^\/story\/([\w-]+)\/?$/);
+    const nextSlug = m ? m[1] : null;
+    if (currentSlug && currentSlug !== nextSlug) consumeOnce(currentSlug);
+    if (!currentSlug && !nextSlug && main.dataset.view === "feed") { /* query change only */ }
+    const leavingFeed = main.dataset.view === "feed" && nextSlug;
+    if (leavingFeed) feedScroll = window.scrollY;
+    currentSlug = nextSlug;
+
+    const token = ++renderToken;
+    if (nextSlug) {
+      const s = BY_SLUG[nextSlug];
+      if (!s) return renderNotFound();
+      main.dataset.view = "story";
+      main.innerHTML = storySkeleton();
+      window.scrollTo(0, 0);
+      await wait(550);
+      if (token !== renderToken) return;
+      renderStory(s);
+    } else {
+      const q = params.get("q") || "";
+      searchInput.value = q;
+      const firstPaint = main.dataset.view !== "feed";
+      main.dataset.view = "feed";
+      if (firstPaint) {
+        main.innerHTML = feedSkeleton();
+        await wait(600);
+        if (token !== renderToken) return;
+      }
+      renderFeed(q);
+      if (firstPaint) window.scrollTo(0, feedScroll);
+    }
+  }
+
+  /* ---------------- Feed ---------------- */
+  function feedHead() {
+    return `<section class="feed-head">
+      <p class="eyebrow">Premium reads</p>
+      <h1>Stories worth finishing.</h1>
+      <p>Read the opening for free. Unlock the rest your way: pay once, own it forever, or watch a short ad.</p>
+    </section>`;
+  }
+  function feedSkeleton() {
+    const card = `<li class="skel-card" aria-hidden="true">
+      <div class="skel" style="aspect-ratio:5/3;border-radius:0"></div>
+      <div style="padding:16px 18px 18px;display:grid;gap:10px">
+        <div style="display:flex;justify-content:space-between"><div class="skel" style="width:72px;height:26px;border-radius:999px"></div><div class="skel" style="width:84px;height:24px;border-radius:999px"></div></div>
+        <div class="skel" style="height:22px;width:92%"></div><div class="skel" style="height:22px;width:64%"></div>
+        <div class="skel skel-line" style="width:80%"></div>
+        <div style="display:flex;gap:8px;align-items:center;padding-top:4px"><div class="skel" style="width:26px;height:26px;border-radius:50%"></div><div class="skel skel-line" style="width:140px"></div></div>
+      </div></li>`;
+    return `<div class="container">${feedHead()}<span class="sr-only" role="status">Loading stories…</span><ul class="grid">${card.repeat(6)}</ul></div>`;
+  }
+  function cardHtml(s) {
+    return `<li><a class="card" href="#/story/${s.slug}">
+      <div class="thumb">${art(s)}</div>
+      <div class="card-body">
+        <div class="card-meta"><span class="tag">${s.tag}</span>${badge(s.slug)}</div>
+        <h2 class="card-title">${s.title}</h2>
+        <p class="card-sub">${s.subtitle}</p>
+        <div class="byline"><span class="avatar" style="--av:${s.av}" aria-hidden="true">${s.initials}</span><span class="name">${s.author}</span><span aria-hidden="true">·</span><span class="num">${s.minutes}&nbsp;min read</span></div>
+      </div></a></li>`;
+  }
+  function renderFeed(q) {
+    document.title = q ? `“${q}” · Inkwell` : "Inkwell — Stories worth finishing";
+    const needle = q.trim().toLowerCase();
+    const list = STORIES.filter(s => !needle || `${s.title} ${s.subtitle} ${s.author} ${s.tags.join(" ")}`.toLowerCase().includes(needle));
+    const body = list.length
+      ? `<ul class="grid">${list.map(cardHtml).join("")}</ul>`
+      : `<div class="empty"><h2>No stories match “${escapeHtml(q)}”</h2><p>Try a topic like “product”, “design” or “habits”.</p><a class="btn btn-secondary" href="#/">Show All Stories</a></div>`;
+    main.innerHTML = `<div class="container">${feedHead()}${body}</div>`;
+  }
+  function escapeHtml(t) { return t.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+  /* ---------------- Story ---------------- */
+  function storySkeleton() {
+    return `<div class="article" aria-hidden="true">
+      <div class="skel" style="width:110px;height:36px;border-radius:999px"></div>
+      <div class="skel" style="width:160px;height:34px;border-radius:999px;margin:28px 0 16px"></div>
+      <div style="display:flex;gap:8px;margin-bottom:20px"><div class="skel" style="width:90px;height:26px;border-radius:999px"></div><div class="skel" style="width:120px;height:26px;border-radius:999px"></div></div>
+      <div class="skel" style="height:44px;width:96%;margin-bottom:12px"></div><div class="skel" style="height:44px;width:58%"></div>
+      <div class="skel" style="height:22px;width:70%;margin:18px 0 24px"></div>
+      <div style="display:flex;gap:12px;align-items:center"><div class="skel" style="width:44px;height:44px;border-radius:50%"></div><div class="skel skel-line" style="width:220px"></div></div>
+      <div class="skel" style="height:52px;margin:24px 0 28px;border-radius:12px"></div>
+      <div class="skel" style="aspect-ratio:2/1;border-radius:16px;margin-bottom:32px"></div>
+      <div style="display:grid;gap:14px"><div class="skel skel-line"></div><div class="skel skel-line"></div><div class="skel skel-line" style="width:84%"></div></div>
+    </div><span class="sr-only" role="status">Loading story…</span>`;
+  }
+
+  function paras(items) {
+    return items.map(p => (typeof p === "string" ? `<p>${p}</p>` : `<h2>${p.h}</h2>`)).join("");
+  }
+
+  function payButton(kind, price, label) {
+    if (state.wallet < price) {
+      return `<button class="btn btn-soft btn-sm" type="button" data-action="topup">Add ${money(TOPUP)} to Wallet</button>`;
+    }
+    return `<button class="btn btn-primary btn-sm num" type="button" data-action="pay" data-kind="${kind}" data-price="${price}" aria-label="${label}">Pay ${money(price)}</button>`;
+  }
+
+  function paywallHtml(s) {
+    const rest = s.body.slice(TEASER_PARAS);
+    const preview = rest.find(p => typeof p === "string") || "";
+    const usedNote = state.used[s.slug]
+      ? `<p class="pw-note"><span aria-hidden="true">↺</span>You’ve already used your one read of this story.</p>` : "";
+    const lowBal = state.wallet < PRICE.once;
+    return `<div data-locked>
+      <div class="fade-preview prose" aria-hidden="true"><p>${preview}</p></div>
+      <section class="paywall" id="unlock" aria-labelledby="pw-title">
+        ${usedNote}
+        <h2 id="pw-title">Keep reading this story</h2>
+        <p class="pw-sub">Pick how you’d like to unlock the remaining <span class="num">${s.minutes - 1}</span>&nbsp;minutes.</p>
+        <div class="pw-grid" data-pay-group>
+          <div class="opt opt-pay">
+            <div class="opt-head">
+              <span class="opt-icon" aria-hidden="true">👛</span>
+              <div><h3>Pay from wallet</h3><p>One click · no checkout</p></div>
+              <div class="balance">Balance<strong class="num" data-wallet>${money(shownWallet)}</strong></div>
+            </div>
+            <div class="plan">
+              <div class="plan-info"><div class="plan-name">One-time read</div><div class="plan-desc">Read it once, right now</div></div>
+              ${payButton("once", PRICE.once, `Pay ${money(PRICE.once)} for a one-time read`)}
+            </div>
+            <div class="plan plan-best">
+              <div class="plan-info"><div class="plan-name">Lifetime access <span class="best">Best value</span></div><div class="plan-desc">Yours forever. Re-read any time.</div></div>
+              ${payButton("lifetime", PRICE.lifetime, `Pay ${money(PRICE.lifetime)} for lifetime access`)}
+            </div>
+            ${lowBal ? `<p class="plan-desc" style="margin:0 2px">Your balance is low. Top up once and pay in one click.</p>` : ""}
+          </div>
+          <div class="opt opt-ad">
+            <div class="opt-head">
+              <span class="opt-icon" aria-hidden="true">▶</span>
+              <div><h3>Watch a short ad</h3><p>Free · about <span class="num">15</span>&nbsp;sec</p></div>
+            </div>
+            <ul class="ad-points"><li>Unlocks one read</li><li>No payment needed</li><li>Still supports the author</li></ul>
+            <button class="btn btn-secondary" type="button" data-action="ad">Watch Ad…</button>
+          </div>
+        </div>
+        <p class="pw-foot">Paid instantly from your wallet · Supports the author directly</p>
+      </section>
+    </div>`;
+  }
+
+  function unlockedHtml(s, a, reveal) {
+    const rest = s.body.slice(TEASER_PARAS);
+    const note = a === "lifetime"
+      ? `<div class="access-note owned"><span aria-hidden="true">✓</span>You own this story. Re-read it any time.</div>`
+      : `<div class="access-note once"><span aria-hidden="true">◐</span>This is your one-time read. Once you leave, it locks again.</div>`;
+    let upsell = "";
+    if (a !== "lifetime") {
+      const price = a === "once-paid" ? PRICE.lifetime - PRICE.once : PRICE.lifetime;
+      const copy = a === "once-paid"
+        ? `Your ${money(PRICE.once)} counts toward lifetime access. Just ${money(price)} more.`
+        : `Keep it in your library for ${money(price)}.`;
+      upsell = `<aside class="upsell" aria-labelledby="up-title" data-pay-group>
+        <div><h2 id="up-title">Loved it? Own it forever.</h2><p>${copy}</p></div>
+        ${payButton("lifetime", price, `Pay ${money(price)} to own this story forever`)}
+      </aside>`;
+    }
+    return `<div class="rest${reveal ? " reveal" : ""}" id="rest" tabindex="-1">
+      ${note}
+      <div class="prose">${paras(rest)}</div>
+      <p class="end-mark" aria-hidden="true">• • •</p>
+      ${upsell}
+    </div>`;
+  }
+
+  function renderStory(s) {
+    document.title = `${s.title} · Inkwell`;
+    const a = state.access[s.slug];
+    main.innerHTML = `<article class="article" data-slug="${s.slug}">
+      <a class="back" href="#/"><span aria-hidden="true">←</span> All stories</a>
+      <div><span class="pill-premium"><span class="star" aria-hidden="true">✦</span>Premium story</span></div>
+      <ul class="tags">${s.tags.map(t => `<li><span class="tag">${t}</span></li>`).join("")}</ul>
+      <h1 class="title">${s.title}</h1>
+      <p class="subtitle">${s.subtitle}</p>
+      <div class="author-row">
+        <span class="avatar lg" style="--av:${s.av}" aria-hidden="true">${s.initials}</span>
+        <span class="who">${s.author}</span>
+        <button class="btn-follow" type="button" aria-pressed="false" data-action="follow">Follow</button>
+        <span class="meta"><span class="num">${s.minutes}&nbsp;min read</span> · <time datetime="${s.date}">${dateFmt.format(new Date(s.date))}</time></span>
+      </div>
+      <div class="action-bar">
+        <button class="icon-btn" type="button" data-action="clap" data-count="${s.claps}" aria-label="Clap. ${s.claps} claps">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11.5 4.6 9.1a1.5 1.5 0 0 1 2.1-2.1l4.6 4.6M9 8.5 7.4 6.9a1.5 1.5 0 0 1 2.1-2.1l5.3 5.3M11.5 6 11 5.5a1.5 1.5 0 0 1 2.1-2.1l5 5a6 6 0 0 1-8.5 8.5l-5-5a1.5 1.5 0 0 1 2.1-2.1l2.3 2.3"/></svg>
+          <span class="num" data-claps>${compact.format(s.claps)}</span>
+        </button>
+        <span class="icon-stat" aria-label="${s.comments} comments">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12Z"/></svg>
+          <span class="num" aria-hidden="true">${s.comments}</span>
+        </span>
+        <span class="spacer"></span>
+        <button class="icon-btn" type="button" data-action="save" aria-pressed="false" aria-label="Save to reading list">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-action="share" aria-label="Copy link to story">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        </button>
+      </div>
+      <figure class="hero">${art(s, 900, 450)}</figure>
+      <div class="prose teaser">${paras(s.body.slice(0, TEASER_PARAS))}</div>
+      <div data-tail>${a ? unlockedHtml(s, a, false) : paywallHtml(s)}</div>
+    </article>`;
+  }
+
+  function renderNotFound() {
+    main.dataset.view = "404";
+    document.title = "Story not found · Inkwell";
+    main.innerHTML = `<div class="container"><div class="empty"><h1 style="font:700 32px/1.2 var(--serif);margin-bottom:8px">This story wandered off</h1><p>The link may be old or mistyped.</p><a class="btn btn-primary" href="#/">Browse Stories</a></div></div>`;
+  }
+
+  function refreshTail(s, reveal) {
+    const tail = $("[data-tail]", main);
+    if (!tail) return;
+    const a = state.access[s.slug];
+    tail.innerHTML = a ? unlockedHtml(s, a, reveal) : paywallHtml(s);
+    if (a && reveal) $("#rest", tail)?.focus({ preventScroll: true });
+  }
+
+  /* ---------------- Actions ---------------- */
+  function setBusy(btn, label) {
+    const group = btn.closest("[data-pay-group]") || main;
+    group.querySelectorAll("button").forEach(b => (b.disabled = true));
+    btn.classList.add("is-loading");
+    btn.setAttribute("aria-busy", "true");
+    btn.textContent = label;
+  }
+
+  async function doPay(btn) {
+    const s = BY_SLUG[currentSlug];
+    const price = Number(btn.dataset.price);
+    const kind = btn.dataset.kind;
+    setBusy(btn, `Paying ${money(price)}…`);
+    await wait(850);
+    state.wallet -= price;
+    state.access[s.slug] = kind === "lifetime" ? "lifetime" : "once-paid";
+    save();
+    animateWallet(state.wallet);
+    toast(kind === "lifetime" ? `${money(price)} paid from wallet. This story is yours forever.` : `${money(price)} paid from wallet. Enjoy your read.`);
+    refreshTail(s, true);
+  }
+
+  async function doTopup(btn) {
+    const s = BY_SLUG[currentSlug];
+    setBusy(btn, `Adding ${money(TOPUP)}…`);
+    await wait(700);
+    state.wallet += TOPUP;
+    save();
+    animateWallet(state.wallet);
+    toast(`${money(TOPUP)} added to your wallet.`);
+    refreshTail(s, false);
+    $("[data-tail] [data-action='pay']", main)?.focus();
+  }
+
+  main.addEventListener("click", e => {
+    const btn = e.target.closest("[data-action]");
+    if (!btn || btn.disabled) return;
+    const act = btn.dataset.action;
+    if (act === "pay") doPay(btn);
+    else if (act === "topup") doTopup(btn);
+    else if (act === "ad") openAd(btn);
+    else if (act === "follow") {
+      const on = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(on));
+      btn.textContent = on ? "Following" : "Follow";
+    } else if (act === "clap") {
+      const n = Number(btn.dataset.count) + 1;
+      btn.dataset.count = n;
+      $("[data-claps]", btn).textContent = compact.format(n);
+      btn.setAttribute("aria-label", `Clap. ${n} claps`);
+      btn.classList.remove("clap-pop"); void btn.offsetWidth; btn.classList.add("clap-pop");
+    } else if (act === "save") {
+      const on = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(on));
+      toast(on ? "Saved to your reading list." : "Removed from your reading list.");
+    } else if (act === "share") {
+      const url = location.href;
+      (navigator.clipboard?.writeText(url) || Promise.reject()).then(
+        () => toast("Link copied."),
+        () => toast("Couldn’t copy the link. Copy it from the address bar.")
+      );
+    }
+  });
+
+  /* ---------------- Search ---------------- */
+  const searchInput = document.getElementById("search");
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.trim();
+    const target = q ? `#/?q=${encodeURIComponent(q)}` : "#/";
+    if (main.dataset.view === "feed") {
+      history.replaceState(null, "", target);
+      renderFeed(q);
+    } else {
+      location.hash = target;
+    }
+  });
+
+  /* ---------------- Ad player ---------------- */
+  const ad = document.getElementById("ad");
+  const adBar = document.getElementById("ad-bar");
+  const adSec = document.getElementById("ad-sec");
+  const adCount = document.getElementById("ad-count");
+  const adDone = document.getElementById("ad-done");
+  const adHint = document.getElementById("ad-hint");
+  const adConfirm = document.getElementById("ad-confirm");
+  const adPause = document.getElementById("ad-pause");
+  const adPauseIcon = document.getElementById("ad-pause-icon");
+  let adElapsed = 0, adTimer = null, adPaused = false, adFinished = false, adOpener = null;
+
+  const PAUSE_ICON = `<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>`;
+  const PLAY_ICON = `<path d="M7 5v14l12-7L7 5Z"/>`;
+
+  function paintAd() {
+    adBar.style.transform = `scaleX(${Math.min(1, adElapsed / AD_MS)})`;
+    adSec.textContent = Math.max(0, Math.ceil((AD_MS - adElapsed) / 1000));
+  }
+  function adRunning() { return !adPaused && adConfirm.hidden && !adFinished && document.visibilityState === "visible"; }
+  function setPaused(p) {
+    adPaused = p;
+    ad.classList.toggle("paused", p || !adConfirm.hidden);
+    adPause.setAttribute("aria-label", p ? "Resume ad" : "Pause ad");
+    adPauseIcon.innerHTML = p ? PLAY_ICON : PAUSE_ICON;
+  }
+
+  function openAd(btn) {
+    adOpener = btn;
+    adElapsed = 0; adFinished = false;
+    adDone.hidden = true; adHint.hidden = false; adCount.hidden = false; adConfirm.hidden = true; adPause.hidden = false;
+    setPaused(false);
+    paintAd();
+    document.documentElement.classList.add("modal-open");
+    ad.showModal();
+    adPause.focus();
+    clearInterval(adTimer);
+    let last = performance.now();
+    adTimer = setInterval(() => {
+      const now = performance.now();
+      if (adRunning()) {
+        adElapsed += now - last;
+        paintAd();
+        if (adElapsed >= AD_MS) finishAd();
+      }
+      last = now;
+    }, 100);
+  }
+
+  function finishAd() {
+    adFinished = true;
+    clearInterval(adTimer);
+    adCount.hidden = true; adHint.hidden = true; adPause.hidden = true;
+    adDone.hidden = false;
+    ad.classList.add("paused");
+    document.getElementById("ad-continue").focus();
+  }
+
+  function closeAd() {
+    clearInterval(adTimer);
+    ad.close();
+    document.documentElement.classList.remove("modal-open");
+  }
+
+  function askLeave() {
+    adConfirm.hidden = false;
+    ad.classList.add("paused");
+    document.getElementById("ad-keep").focus();
+  }
+
+  adPause.addEventListener("click", () => setPaused(!adPaused));
+  document.getElementById("ad-close").addEventListener("click", () => (adFinished ? unlockFromAd() : askLeave()));
+  document.getElementById("ad-keep").addEventListener("click", () => {
+    adConfirm.hidden = true;
+    setPaused(adPaused);
+    adPause.focus();
+  });
+  document.getElementById("ad-leave").addEventListener("click", () => {
+    closeAd();
+    toast("Ad closed. The story is still locked.");
+    if (adOpener?.isConnected) adOpener.focus();
+  });
+  document.getElementById("ad-continue").addEventListener("click", unlockFromAd);
+  ad.addEventListener("cancel", e => {
+    e.preventDefault();
+    if (adFinished) unlockFromAd();
+    else if (!adConfirm.hidden) document.getElementById("ad-keep").click();
+    else askLeave();
+  });
+
+  function unlockFromAd() {
+    const s = BY_SLUG[currentSlug];
+    closeAd();
+    if (!s) return;
+    state.access[s.slug] = "once-ad";
+    save();
+    toast("Thanks for watching. Enjoy your read.");
+    refreshTail(s, true);
+  }
+
+  /* ---------------- Reset ---------------- */
+  const resetBtn = document.getElementById("reset");
+  let resetArmed = null;
+  resetBtn.addEventListener("click", () => {
+    if (!resetArmed) {
+      resetBtn.textContent = "Click again to reset";
+      resetArmed = setTimeout(() => { resetBtn.textContent = "Reset demo"; resetArmed = null; }, 3000);
+      return;
+    }
+    clearTimeout(resetArmed); resetArmed = null;
+    resetBtn.textContent = "Reset demo";
+    state = fresh(); save();
+    currentSlug = null;
+    animateWallet(state.wallet);
+    toast(`Demo reset. Wallet refilled to ${money(state.wallet)}.`);
+    main.dataset.view = "";
+    if (location.hash === "#/" || location.hash === "") route(); else location.hash = "#/";
+  });
+
+  /* ---------------- Boot ---------------- */
+  paintWallet(state.wallet);
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
