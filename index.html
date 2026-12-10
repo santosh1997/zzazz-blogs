@@ -262,7 +262,7 @@
   }
   .pill-premium .star { color: #e3a008; }
   .tags { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .title { font: 700 clamp(32px, 6vw, 46px)/1.1 var(--serif); letter-spacing: -0.02em; scroll-margin-top: 80px; overflow-wrap: break-word; }
+  .title { font: 700 clamp(32px, 6vw, 46px)/1.1 var(--serif); letter-spacing: -0.02em; scroll-margin-top: 80px; overflow-wrap: break-word; margin-bottom: 22px; }
   .subtitle { font-size: clamp(18px, 2.6vw, 21px); color: var(--muted); margin: 14px 0 24px; }
   .author-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
   .author-row .who { font-weight: 600; }
@@ -301,20 +301,15 @@
   .prose { font: 400 20px/1.7 var(--serif); color: #241e18; }
   .prose p { margin: 0 0 1.3em; }
   .prose h2 { font: 700 26px/1.25 var(--serif); letter-spacing: -0.01em; margin: 1.6em 0 0.6em; scroll-margin-top: 80px; }
-  .prose.teaser > p:first-child::first-letter {
+  .prose.dropcap > p:first-child::first-letter {
     float: left; font-size: 4.2em; line-height: 0.82; font-weight: 600; padding: 0.06em 0.1em 0 0;
   }
   @media (max-width: 560px) { .prose { font-size: 18px; } }
 
-  .fade-preview {
-    position: relative; max-height: 110px; overflow: hidden; user-select: none;
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent 90%);
-            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent 90%);
-    filter: blur(1.5px);
-  }
+  .subtitle.lede { margin: 0 0 24px; }
 
   /* ---------- Paywall ---------- */
-  .paywall { margin-top: 8px; text-align: center; scroll-margin-top: 80px; }
+  .paywall { margin-top: 36px; text-align: center; scroll-margin-top: 80px; }
   .pw-note {
     display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px;
     padding: 8px 14px; border-radius: var(--r-pill); background: #eaf0fb; color: #2f5597; font-size: 14px; font-weight: 500;
@@ -664,7 +659,6 @@
   const PRICE = { once: 19, lifetime: 79 };
   const TOPUP = 100;
   const AD_MS = 15000;
-  const TEASER_PARAS = 2;
 
   /* ---------------- State ---------------- */
   const STORE_KEY = "inkwell-demo-v1";
@@ -798,7 +792,7 @@
     return `<section class="feed-head">
       <p class="eyebrow">Premium reads</p>
       <h1>Stories worth finishing.</h1>
-      <p>Read the opening for free. Unlock the rest your way: pay once, own it forever, or watch a short ad.</p>
+      <p>Unlock any story your way: pay once, own it forever, or watch a short ad.</p>
     </section>`;
   }
   function feedSkeleton() {
@@ -818,7 +812,7 @@
       <div class="card-body">
         <div class="card-meta"><span class="tag">${s.tag}</span>${badge(s.slug)}</div>
         <h2 class="card-title">${s.title}</h2>
-        <p class="card-sub">${s.subtitle}</p>
+        ${state.access[s.slug] === "lifetime" ? `<p class="card-sub">${s.subtitle}</p>` : ""}
         <div class="byline"><span class="avatar" style="--av:${s.av}" aria-hidden="true">${s.initials}</span><span class="name">${s.author}</span><span aria-hidden="true">·</span><span class="num">${s.minutes}&nbsp;min read</span></div>
       </div></a></li>`;
   }
@@ -839,12 +833,10 @@
       <div class="skel" style="width:110px;height:36px;border-radius:999px"></div>
       <div class="skel" style="width:160px;height:34px;border-radius:999px;margin:28px 0 16px"></div>
       <div style="display:flex;gap:8px;margin-bottom:20px"><div class="skel" style="width:90px;height:26px;border-radius:999px"></div><div class="skel" style="width:120px;height:26px;border-radius:999px"></div></div>
-      <div class="skel" style="height:44px;width:96%;margin-bottom:12px"></div><div class="skel" style="height:44px;width:58%"></div>
-      <div class="skel" style="height:22px;width:70%;margin:18px 0 24px"></div>
+      <div class="skel" style="height:44px;width:96%;margin-bottom:12px"></div><div class="skel" style="height:44px;width:58%;margin-bottom:22px"></div>
       <div style="display:flex;gap:12px;align-items:center"><div class="skel" style="width:44px;height:44px;border-radius:50%"></div><div class="skel skel-line" style="width:220px"></div></div>
-      <div class="skel" style="height:52px;margin:24px 0 28px;border-radius:12px"></div>
-      <div class="skel" style="aspect-ratio:2/1;border-radius:16px;margin-bottom:32px"></div>
-      <div style="display:grid;gap:14px"><div class="skel skel-line"></div><div class="skel skel-line"></div><div class="skel skel-line" style="width:84%"></div></div>
+      <div class="skel" style="height:52px;margin:24px 0 36px;border-radius:12px"></div>
+      <div class="skel" style="height:300px;border-radius:20px"></div>
     </div><span class="sr-only" role="status">Loading story…</span>`;
   }
 
@@ -861,17 +853,14 @@
   }
 
   function paywallHtml(s) {
-    const rest = s.body.slice(TEASER_PARAS);
-    const preview = rest.find(p => typeof p === "string") || "";
     const usedNote = state.used[s.slug]
       ? `<p class="pw-note"><span aria-hidden="true">↺</span>You’ve already used your one read of this story.</p>` : "";
     const lowBal = state.wallet < PRICE.once;
     return `<div data-locked>
-      <div class="fade-preview prose" aria-hidden="true"><p>${preview}</p></div>
       <section class="paywall" id="unlock" aria-labelledby="pw-title">
         ${usedNote}
-        <h2 id="pw-title">Keep reading this story</h2>
-        <p class="pw-sub">Pick how you’d like to unlock the remaining <span class="num">${s.minutes - 1}</span>&nbsp;minutes.</p>
+        <h2 id="pw-title">Unlock this story</h2>
+        <p class="pw-sub">Pick how you’d like to read the full <span class="num">${s.minutes}</span>-minute story.</p>
         <div class="pw-grid" data-pay-group>
           <div class="opt opt-pay">
             <div class="opt-head">
@@ -904,7 +893,6 @@
   }
 
   function unlockedHtml(s, a, reveal) {
-    const rest = s.body.slice(TEASER_PARAS);
     const note = a === "lifetime"
       ? `<div class="access-note owned"><span aria-hidden="true">✓</span>You own this story. Re-read it any time.</div>`
       : `<div class="access-note once"><span aria-hidden="true">◐</span>This is your one-time read. Once you leave, it locks again.</div>`;
@@ -921,7 +909,9 @@
     }
     return `<div class="rest${reveal ? " reveal" : ""}" id="rest" tabindex="-1">
       ${note}
-      <div class="prose">${paras(rest)}</div>
+      <p class="subtitle lede">${s.subtitle}</p>
+      <figure class="hero">${art(s, 900, 450)}</figure>
+      <div class="prose dropcap">${paras(s.body)}</div>
       <p class="end-mark" aria-hidden="true">• • •</p>
       ${upsell}
     </div>`;
@@ -935,7 +925,6 @@
       <div><span class="pill-premium"><span class="star" aria-hidden="true">✦</span>Premium story</span></div>
       <ul class="tags">${s.tags.map(t => `<li><span class="tag">${t}</span></li>`).join("")}</ul>
       <h1 class="title">${s.title}</h1>
-      <p class="subtitle">${s.subtitle}</p>
       <div class="author-row">
         <span class="avatar lg" style="--av:${s.av}" aria-hidden="true">${s.initials}</span>
         <span class="who">${s.author}</span>
@@ -959,8 +948,6 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
         </button>
       </div>
-      <figure class="hero">${art(s, 900, 450)}</figure>
-      <div class="prose teaser">${paras(s.body.slice(0, TEASER_PARAS))}</div>
       <div data-tail>${a ? unlockedHtml(s, a, false) : paywallHtml(s)}</div>
     </article>`;
   }
