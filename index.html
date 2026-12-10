@@ -356,9 +356,15 @@
   }
   .ad-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); flex: 1; }
   .ad-points li { display: flex; align-items: center; gap: 8px; }
-  .ad-points li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+  .ad-points li::before { content: "✓"; color: var(--muted); font-weight: 700; }
   .opt-ad .btn { width: 100%; }
-  .pw-foot { color: var(--muted); font-size: 13px; margin: 18px 0 0; }
+  .pw-foot { color: var(--muted); font-size: 13px; margin: 18px 0 0; justify-content: center; }
+  /* Inline metadata: items separated by a thin hairline rule instead of "·" glyphs */
+  .meta-list { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; }
+  .meta-list > * + *::before {
+    content: ""; display: inline-block; width: 1px; height: 0.9em;
+    margin: 0 10px; vertical-align: -0.1em; background: var(--line-strong);
+  }
 
   /* ---------- Unlocked ---------- */
   .reveal { animation: reveal 520ms var(--ease-out) both; }
@@ -850,7 +856,8 @@
     if (state.wallet < price) {
       return `<button class="btn btn-soft btn-sm" type="button" data-action="topup">Add ${money(TOPUP)} to Wallet</button>`;
     }
-    return `<button class="btn btn-primary btn-sm num" type="button" data-action="pay" data-kind="${kind}" data-price="${price}" aria-label="${label}">Pay ${money(price)}</button>`;
+    const variant = kind === "lifetime" ? "btn-primary" : "btn-secondary";
+    return `<button class="btn ${variant} btn-sm num" type="button" data-action="pay" data-kind="${kind}" data-price="${price}" aria-label="${label}">Pay ${money(price)}</button>`;
   }
 
   function paywallHtml(s) {
@@ -869,7 +876,7 @@
           <div class="opt opt-pay">
             <div class="opt-head">
               <span class="opt-icon" aria-hidden="true">👛</span>
-              <div><h3>Pay from wallet</h3><p>One click · no checkout</p></div>
+              <div><h3>Pay from wallet</h3><p class="meta-list"><span>One click</span><span>No checkout</span></p></div>
               <div class="balance">Balance<strong class="num" data-wallet>${money(shownWallet)}</strong></div>
             </div>
             <div class="plan">
@@ -885,13 +892,13 @@
           <div class="opt opt-ad">
             <div class="opt-head">
               <span class="opt-icon" aria-hidden="true">▶</span>
-              <div><h3>Watch a short ad</h3><p>Free · about <span class="num">15</span>&nbsp;sec</p></div>
+              <div><h3>Watch a short ad</h3><p class="meta-list"><span>Free</span><span>About <span class="num">15</span>&nbsp;sec</span></p></div>
             </div>
             <ul class="ad-points"><li>Unlocks one read</li><li>No payment needed</li><li>Still supports the author</li></ul>
-            <button class="btn btn-secondary" type="button" data-action="ad">Watch Ad…</button>
+            <button class="btn btn-secondary" type="button" data-action="ad">Watch Ad</button>
           </div>
         </div>
-        <p class="pw-foot">Paid instantly from your wallet · Supports the author directly</p>
+        <p class="pw-foot meta-list"><span>Paid instantly from your wallet</span><span>Supports the author directly</span></p>
       </section>
     </div>`;
   }
